@@ -10,11 +10,14 @@ import { currentRegion, enemiesHere } from './game.js';
 import { REGION_DEFS } from './world.js';
 
 const TILE_BG = {
-  '#': '#1a2233', T: '#12241a', '.': '#16211a', ',': '#14303d', '~': '#12283d',
-  '=': '#1a2c3a', ':': '#211c14', '*': '#1e2735', '^': '#26200f', ' ': '#04060a',
-  '+': '#2e2412', '>': '#2e2412', '<': '#2e2412', C: '#26200f', H: '#2a1d10',
-  A: '#221a36', _: '#161310', f: '#122620',
+  '#': '#344664', T: '#235233', '.': '#2c4f33', ',': '#256078', '~': '#23507e',
+  '=': '#35608a', ':': '#4a3f28', '*': '#42597a', '^': '#54451f', ' ': '#3d4f6e',
+  '+': '#5c471c', '>': '#5c471c', '<': '#5c471c', C: '#54451f', H: '#5c3d20',
+  A: '#463a6e', _: '#3a3226', f: '#25604f',
 };
+
+/** The one-line pitch: the true clue, the counts, and the changed way home. */
+const MECHANISM_BANNER = '1 TRUE CLUE · 9 REGIONS · 3 GEAR SLOTS · THE PASS CHANGES HOME';
 
 const SHORT_NAME = {
   1: 'Trailhead', 2: 'Pine Hollow', 3: 'Scree Fields',
@@ -80,12 +83,33 @@ function drawHeader(ctx, state) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('WHEN THE MOUNTAIN CALLS', 16, HEADER.height / 2 + 1);
+  const titleEnd = 16 + ctx.measureText('WHEN THE MOUNTAIN CALLS').width;
   const region = currentRegion(state);
   ctx.fillStyle = PALETTE.text;
   ctx.font = `16px ${FONT}`;
   ctx.textAlign = 'right';
   const weather = state.storm ? ' · storm' : state.flooded ? ' · meltwater' : state.packHunts ? ' · the pack hunts' : '';
-  ctx.fillText(`Region ${region.id}/9 · ${region.name}${weather}`, VIEW.width - 16, HEADER.height / 2 + 1);
+  const regionLabel = `Region ${region.id}/9 · ${region.name}${weather}`;
+  ctx.fillText(regionLabel, VIEW.width - 16, HEADER.height / 2 + 1);
+  const regionStart = VIEW.width - 16 - ctx.measureText(regionLabel).width;
+  // The mechanism banner, centred in the gap between title and region label.
+  // It shrinks to fit that gap, so a long region/weather label never collides.
+  const gap = regionStart - titleEnd - 32;
+  let bannerSize = 15;
+  ctx.font = `bold ${bannerSize}px ${FONT}`;
+  while (bannerSize > 10 && ctx.measureText(MECHANISM_BANNER).width > gap) {
+    bannerSize -= 1;
+    ctx.font = `bold ${bannerSize}px ${FONT}`;
+  }
+  const bannerW = ctx.measureText(MECHANISM_BANNER).width;
+  const bannerCx = (titleEnd + regionStart) / 2;
+  ctx.fillStyle = '#16233c';
+  ctx.fillRect(bannerCx - bannerW / 2 - 10, HEADER.height / 2 - 13, bannerW + 20, 26);
+  ctx.strokeStyle = PALETTE.accentSoft;
+  ctx.strokeRect(bannerCx - bannerW / 2 - 9.5, HEADER.height / 2 - 12.5, bannerW + 19, 25);
+  ctx.fillStyle = PALETTE.accent;
+  ctx.textAlign = 'center';
+  ctx.fillText(MECHANISM_BANNER, bannerCx, HEADER.height / 2 + 1);
   ctx.textAlign = 'left';
 }
 
@@ -125,7 +149,7 @@ function drawMap(ctx, state) {
           continue;
         }
         const ch = region.grid[y][x];
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.4;
         ctx.fillStyle = TILE_BG[ch] || PALETTE.mapBg;
         ctx.fillRect(px, py, MAP.cellW, MAP.cellH);
         const glyph = tileDef(ch).glyph;
@@ -139,7 +163,7 @@ function drawMap(ctx, state) {
       }
       const ch = region.grid[y][x];
       const seen = visible.has(key);
-      ctx.globalAlpha = seen ? 1 : 0.36;
+      ctx.globalAlpha = seen ? 1 : 0.65;
       ctx.fillStyle = TILE_BG[ch] || PALETTE.mapBg;
       ctx.fillRect(px, py, MAP.cellW, MAP.cellH);
       if (seen && danger.has(key)) {
@@ -233,7 +257,7 @@ function drawMinimap(ctx, state, x, y) {
       const by = y + row * (cellH + 6);
       const here = state.player.region === def.id;
       const visited = state.visited.has(def.id);
-      ctx.fillStyle = here ? '#2e2412' : '#101623';
+      ctx.fillStyle = here ? '#5c471c' : '#1d2c47';
       ctx.fillRect(bx, by, cellW, cellH);
       ctx.strokeStyle = here ? PALETTE.accent : PALETTE.panelEdge;
       ctx.lineWidth = here ? 2 : 1;
@@ -318,7 +342,7 @@ function drawPanel(ctx, state) {
     const id = player.gear[i];
     const bx = px + i * ((inner - 12) / 3 + 6);
     const bw = (inner - 12) / 3;
-    ctx.fillStyle = '#101623';
+    ctx.fillStyle = '#1d2c47';
     ctx.fillRect(bx, cy + 4, bw, 40);
     ctx.strokeStyle = id ? PALETTE.accentSoft : PALETTE.panelEdge;
     ctx.strokeRect(bx + 0.5, cy + 4.5, bw - 1, 39);
@@ -435,7 +459,7 @@ export function drawTitle(ctx, state, ui) {
 
   ctx.font = `bold 25px ${FONT}`;
   MOUNTAIN_ART.forEach((line, i) => {
-    ctx.fillStyle = i < 6 ? '#7d93b8' : PALETTE.muted;
+    ctx.fillStyle = i < 6 ? '#aec6e6' : PALETTE.muted;
     ctx.fillText(line, VIEW.width / 2, 92 + i * 32);
   });
 
@@ -445,6 +469,9 @@ export function drawTitle(ctx, state, ui) {
   ctx.fillStyle = PALETTE.text;
   ctx.font = `19px ${FONT}`;
   ctx.fillText('An ASCII roguelike of nine regions, one quest, and the way back changed.', VIEW.width / 2, 428);
+  ctx.fillStyle = PALETTE.accent;
+  ctx.font = `bold 18px ${FONT}`;
+  ctx.fillText(MECHANISM_BANNER, VIEW.width / 2, 460);
 
   ctx.font = `17px ${FONT}`;
   ctx.fillStyle = PALETTE.muted;
@@ -457,7 +484,7 @@ export function drawTitle(ctx, state, ui) {
     'Move: arrows / WASD / vi-keys (bump to fight) · . wait · t stone · m meat · b berries · g take',
     'Type digits to set the seed, then press Enter to climb.',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, VIEW.width / 2, 478 + i * 27));
+  lines.forEach((line, i) => ctx.fillText(line, VIEW.width / 2, 494 + i * 27));
 
   ctx.fillStyle = PALETTE.accent;
   ctx.font = `bold 22px ${FONT}`;
@@ -478,7 +505,7 @@ export function drawEnd(ctx, state, ui) {
 
   ctx.font = `bold 25px ${FONT}`;
   MOUNTAIN_ART.forEach((line, i) => {
-    ctx.fillStyle = outcome.win ? '#8fae7d' : '#5d6b82';
+    ctx.fillStyle = outcome.win ? '#a8cc96' : '#93a5c0';
     ctx.fillText(line, VIEW.width / 2, 84 + i * 32);
   });
 
@@ -492,6 +519,9 @@ export function drawEnd(ctx, state, ui) {
     ? `${state.quest.title} — done, and home through ${state.quest.def.returnName.toLowerCase()}.`
     : `Slain by ${outcome.cause}, ${state.quest.done ? 'on the way home' : 'with the quest undone'}.`;
   ctx.fillText(story, VIEW.width / 2, 424);
+  ctx.fillStyle = PALETTE.accent;
+  ctx.font = `bold 18px ${FONT}`;
+  ctx.fillText(MECHANISM_BANNER, VIEW.width / 2, 456);
 
   ctx.font = `17px ${FONT}`;
   ctx.fillStyle = PALETTE.muted;
@@ -504,7 +534,7 @@ export function drawEnd(ctx, state, ui) {
     `Health left ${state.player.hp}/${state.player.maxHp} · Carried home: ${gearNames}`,
     `Score ${outcome.score}${ui.best ? ` · Best ${ui.best}` : ''}`,
   ];
-  rows.forEach((line, i) => ctx.fillText(line, VIEW.width / 2, 472 + i * 30));
+  rows.forEach((line, i) => ctx.fillText(line, VIEW.width / 2, 492 + i * 30));
 
   ctx.fillStyle = PALETTE.accent;
   ctx.font = `bold 21px ${FONT}`;
