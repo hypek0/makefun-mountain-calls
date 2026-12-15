@@ -4,13 +4,16 @@
 [![Rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/hypek0/makefun-mountain-calls/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=bounty)
 [![Reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/hypek0/makefun-mountain-calls/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=bounty)
 
+**1 true clue · 9 regions · 3 quests · 3 gear slots · the pass changes home.**
 A seeded ASCII roguelike for the desktop browser, drawn in plain characters and
-played one keyboard turn at a time. You are the `@`. Ahead of you is a mountain
-pass of **nine connected regions** — Trailhead, Pine Hollow, the Scree Fields, the
-Icefall, Windgap, the Tarn, the Echo Caves, the Shoulder and the Summit Shrine —
-and one job to do before you come back down. The mountain does not stay as you
-left it: finish the quest and the way home is a different, meaner walk. Die, and
-the run ends with its outcome written out plainly.
+played one keyboard turn at a time. You are the `@`. The cairn at the trailhead
+carries one clue that never lies; ahead of you is a mountain pass of **nine
+connected regions** — Trailhead, Pine Hollow, the Scree Fields, the Icefall,
+Windgap, the Tarn, the Echo Caves, the Shoulder and the Summit Shrine — one of
+**three quests** to finish, and only **three gear slots** to carry what the pass
+demands. The mountain does not stay as you left it: finish the quest and the way
+home is a different, meaner walk — storm, meltwater, or the pack hunting you.
+Die, and the run ends with its outcome written out plainly.
 
 No build step, no downloads, no network requests — just static files.
 
